@@ -1,0 +1,44 @@
+[
+  {
+    "name": "コの字ビジョン 6000×800（柱巻き）",
+    "params": {
+      "unit": "mm",
+      "pitch": 10,
+      "wCenter": 6000,
+      "wLeft": 1500,
+      "wRight": 1500,
+      "angleL": 90,
+      "angleR": 90,
+      "height": 800,
+      "elevation": 3000
+    }
+  },
+  {
+    "name": "凹型ビジョン 4000×1000（内向き）",
+    "params": {
+      "unit": "mm",
+      "pitch": 10,
+      "wCenter": 4000,
+      "wLeft": 1000,
+      "wRight": 1000,
+      "angleL": -90,
+      "angleR": -90,
+      "height": 1000,
+      "elevation": 2500
+    }
+  },
+  {
+    "name": "LEDコの字 720×96px（ピッチ8mm）",
+    "params": {
+      "unit": "px",
+      "pitch": 8,
+      "wCenter": 480,
+      "wLeft": 120,
+      "wRight": 120,
+      "angleL": 90,
+      "angleR": 90,
+      "height": 96,
+      "elevation": 2500
+    }
+  }
+]

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>サイネージ形状プレビュー</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="viewport"></div>
+
+<div id="panel">
+  <h1>サイネージ形状プレビュー</h1>
+
+  <section>
+    <h2>動画</h2>
+    <label class="file-btn">
+      動画ファイルを選択
+      <input type="file" id="videoInput" accept="video/*">
+    </label>
+    <p class="hint">画面のどこにでもドラッグ＆ドロップでも読み込めます。<br>動画はブラウザ内でのみ処理され、どこにもアップロードされません。</p>
+    <div class="row">
+      <button id="btnTest">テストパターン</button>
+      <button id="btnPlayPause" disabled>一時停止</button>
+      <button id="btnMute" disabled>🔇 ミュート中</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>登録プリセット</h2>
+    <label>
+      <select id="savedPreset">
+        <option value="">— 選択して適用 —</option>
+      </select>
+    </label>
+    <div class="row">
+      <button id="btnSavePreset">現在の形状を保存</button>
+      <button id="btnDeletePreset" disabled>削除</button>
+    </div>
+    <p class="hint">保存分はこのブラウザに記録されます。全員に配布するプリセットは <code>presets.json</code> に記載してデプロイします。</p>
+  </section>
+
+  <section>
+    <h2>形状</h2>
+    <label>基本形
+      <select id="preset">
+        <option value="u-out" selected>コの字（外向き・柱巻き）</option>
+        <option value="u-in">コの字（内向き・凹み）</option>
+        <option value="l-out">L字（外向き）</option>
+        <option value="flat">平面</option>
+      </select>
+    </label>
+    <label>入力単位
+      <select id="unit">
+        <option value="mm" selected>mm（実寸）</option>
+        <option value="px">px（ピクセル）</option>
+      </select>
+    </label>
+    <label id="pitchRow" style="display:none">ピクセルピッチ <span class="unit">mm/px</span>
+      <input type="number" id="pitch" value="10" min="0.1" step="0.05">
+    </label>
+    <label>中央幅 <span class="unit unitLabel">mm</span>
+      <input type="number" id="wCenter" value="4000" min="1" step="100">
+    </label>
+    <label>袖幅（左） <span class="unit unitLabel">mm</span>
+      <input type="number" id="wLeft" value="1000" min="0" step="100">
+    </label>
+    <label>袖幅（右） <span class="unit unitLabel">mm</span>
+      <input type="number" id="wRight" value="1000" min="0" step="100">
+    </label>
+    <label>折れ角度（左） <span class="unit">° ＋奥 / −手前 / 0で平面</span>
+      <input type="number" id="angleL" value="90" min="-170" max="170" step="5">
+    </label>
+    <label>折れ角度（右） <span class="unit">° ＋奥 / −手前 / 0で平面</span>
+      <input type="number" id="angleR" value="90" min="-170" max="170" step="5">
+    </label>
+    <label>高さ <span class="unit unitLabel">mm</span>
+      <input type="number" id="height" value="800" min="1" step="100">
+    </label>
+    <label>設置高さ（下端） <span class="unit">mm</span>
+      <input type="number" id="elevation" value="2500" min="0" step="100">
+    </label>
+    <div class="row">
+      <button id="btnShare">この形状のリンクをコピー</button>
+    </div>
+    <p class="hint">形状設定はURLに保存されます。コピーしたリンクを送れば、相手は同じ形状で動画を確認できます。</p>
+  </section>
+
+  <section>
+    <h2>表示</h2>
+    <label class="check"><input type="checkbox" id="chkHuman" checked> 人物スケール（身長170cm）</label>
+    <label class="check"><input type="checkbox" id="chkEnv" checked> 床・グリッド</label>
+    <label>明るさ
+      <input type="range" id="brightness" min="0.2" max="2" step="0.05" value="1">
+    </label>
+  </section>
+
+  <section id="infoBox">
+    <h2>納品情報</h2>
+    <div id="infoContent"></div>
+  </section>
+</div>
+
+<div id="stripBar">
+  <div id="stripTitle">展開ビュー（納品データそのまま）</div>
+  <div id="stripWrap">
+    <canvas id="stripCanvas"></canvas>
+    <div id="stripOverlay"></div>
+  </div>
+</div>
+
+<div id="dropOverlay">動画をドロップして読み込み</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

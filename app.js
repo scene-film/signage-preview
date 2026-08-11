@@ -593,6 +593,36 @@ for (const id of Object.keys(VIEW_PRESETS)) {
   });
 }
 
+// ズームスライダー（0=最遠 100=最接近、対数マッピングでホイールと双方向同期）
+const zoomSlider = document.getElementById('zoomSlider');
+
+function distToSlider(d) {
+  const min = controls.minDistance;
+  const max = controls.maxDistance;
+  const t = Math.log(d / min) / Math.log(max / min);
+  return (1 - THREE.MathUtils.clamp(t, 0, 1)) * 100;
+}
+
+function sliderToDist(v) {
+  const min = controls.minDistance;
+  const max = controls.maxDistance;
+  return min * Math.pow(max / min, 1 - v / 100);
+}
+
+zoomSlider.addEventListener('input', () => {
+  viewAnim = null;
+  const dir = camera.position.clone().sub(controls.target);
+  if (dir.lengthSq() < 1e-8) dir.set(0, 0, 1);
+  dir.setLength(sliderToDist(parseFloat(zoomSlider.value)));
+  camera.position.copy(controls.target).add(dir);
+});
+
+// ホイール・ドラッグ操作やアニメーション中もスライダー位置を追従させる
+controls.addEventListener('change', () => {
+  zoomSlider.value = distToSlider(camera.position.distanceTo(controls.target));
+});
+zoomSlider.value = distToSlider(camera.position.distanceTo(controls.target));
+
 // キーボード移動（WASD・矢印 / Q・E: 上下 / Shift: 高速）
 const pressedKeys = new Set();
 const MOVE_KEYS = new Set([

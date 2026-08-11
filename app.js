@@ -13,7 +13,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x14171d);
 scene.fog = new THREE.Fog(0x14171d, 30, 90);
 
-const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
 camera.position.set(6, 2.2, 9);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -180,9 +180,11 @@ function buildStripGeometry(points, h, y0) {
   return geo;
 }
 
+// fog: false — 画面はLED発光体なので、距離やサイズによらず輝度一定で表示する
 let screenMaterial = new THREE.MeshBasicMaterial({
   color: 0xffffff,
   side: THREE.FrontSide,
+  fog: false,
 });
 const backMaterial = new THREE.MeshStandardMaterial({
   color: 0x22262e,
@@ -210,6 +212,13 @@ function rebuildSign() {
 
   // カメラターゲットをサインの中心へ
   controls.target.set(0, y0 + h / 2, 0);
+
+  // 大型サイネージでも環境のフォグが被らないよう、サイズに応じて遠ざける
+  const b = signBounds();
+  const span = Math.max(b.spanX, b.spanZ, b.h, b.y0);
+  scene.fog.near = Math.max(30, span * 6);
+  scene.fog.far = Math.max(90, span * 15);
+  controls.maxDistance = Math.max(60, span * 10);
 
   updateInfo();
   updateStripOverlay();
@@ -525,6 +534,123 @@ document.getElementById('unit').addEventListener('change', e => {
   rebuildSign();
 });
 
+// ---------- 視点 ----------
+function signBounds() {
+  const { points } = buildShape();
+  const xs = points.map(p => p.x);
+  const zs = points.map(p => p.z);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minZ = Math.min(...zs), maxZ = Math.max(...zs);
+  const h = toMm(params.height) / 1000;
+  const y0 = params.elevation / 1000;
+  return {
+    center: new THREE.Vector3((minX + maxX) / 2, y0 + h / 2, (minZ + maxZ) / 2),
+    spanX: maxX - minX,
+    spanZ: maxZ - minZ,
+    maxZ, h, y0,
+  };
+}
+
+let viewAnim = null;
+
+function flyTo(pos, target) {
+  viewAnim = {
+    t: 0,
+    fromPos: camera.position.clone(), toPos: pos,
+    fromTg: controls.target.clone(), toTg: target,
+  };
+}
+// 手動操作が始まったらアニメーションを中断
+controls.addEventListener('start', () => { viewAnim = null; });
+
+const VIEW_PRESETS = {
+  viewFront: b => {
+    const d = Math.max(b.spanX * 1.1, b.h * 3, 3);
+    return [new THREE.Vector3(b.center.x, b.center.y, b.maxZ + d), b.center];
+  },
+  viewLeft: b => {
+    const d = Math.max(b.spanX * 0.9, b.h * 2.5, 2.5);
+    return [new THREE.Vector3(b.center.x - d, b.center.y + d * 0.2, b.maxZ + d), b.center];
+  },
+  viewRight: b => {
+    const d = Math.max(b.spanX * 0.9, b.h * 2.5, 2.5);
+    return [new THREE.Vector3(b.center.x + d, b.center.y + d * 0.2, b.maxZ + d), b.center];
+  },
+  viewWalk: b => {
+    const d = Math.max(b.spanX * 0.6, 2);
+    return [new THREE.Vector3(b.center.x + b.spanX * 0.25, 1.5, b.maxZ + d), b.center];
+  },
+  viewTop: b => {
+    const d = Math.max(b.spanX, b.h * 3, 4);
+    return [new THREE.Vector3(b.center.x, b.center.y + d * 1.4, b.maxZ + d * 0.5), b.center];
+  },
+};
+
+for (const id of Object.keys(VIEW_PRESETS)) {
+  document.getElementById(id).addEventListener('click', () => {
+    const [pos, target] = VIEW_PRESETS[id](signBounds());
+    flyTo(pos, target.clone());
+  });
+}
+
+// キーボード移動（WASD・矢印 / Q・E: 上下 / Shift: 高速）
+const pressedKeys = new Set();
+const MOVE_KEYS = new Set([
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE',
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+]);
+
+function isTyping() {
+  const el = document.activeElement;
+  return el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName);
+}
+
+window.addEventListener('keydown', e => {
+  if (isTyping() || !MOVE_KEYS.has(e.code)) return;
+  e.preventDefault();
+  pressedKeys.add(e.code);
+  viewAnim = null;
+});
+window.addEventListener('keyup', e => pressedKeys.delete(e.code));
+window.addEventListener('blur', () => pressedKeys.clear());
+
+function applyKeyboardMove(dt) {
+  if (!pressedKeys.size) return;
+  const has = c => pressedKeys.has(c);
+  const fwdIn = (has('KeyW') || has('ArrowUp') ? 1 : 0) - (has('KeyS') || has('ArrowDown') ? 1 : 0);
+  const rightIn = (has('KeyD') || has('ArrowRight') ? 1 : 0) - (has('KeyA') || has('ArrowLeft') ? 1 : 0);
+  const upIn = (has('KeyE') ? 1 : 0) - (has('KeyQ') ? 1 : 0);
+  if (!fwdIn && !rightIn && !upIn) return;
+
+  const fast = pressedKeys.has('ShiftLeft') || pressedKeys.has('ShiftRight');
+  const speed = (fast ? 8 : 2.5) * dt;
+
+  const fwd = new THREE.Vector3();
+  camera.getWorldDirection(fwd);
+  fwd.y = 0;
+  fwd.normalize();
+  const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+
+  const move = new THREE.Vector3()
+    .addScaledVector(fwd, fwdIn * speed)
+    .addScaledVector(right, rightIn * speed)
+    .add(new THREE.Vector3(0, upIn * speed, 0));
+
+  camera.position.add(move);
+  controls.target.add(move);
+  // 地面より下へは行かない
+  camera.position.y = Math.max(0.2, camera.position.y);
+  controls.target.y = Math.max(0.1, controls.target.y);
+}
+
+// Shiftは押下状態だけ追跡（MOVE_KEYSではないので別扱い）
+window.addEventListener('keydown', e => {
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') pressedKeys.add(e.code);
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') pressedKeys.delete(e.code);
+});
+
 // ---------- 登録プリセット（共有: presets.json / 個人: localStorage） ----------
 const SHAPE_KEYS = ['unit', 'pitch', 'wCenter', 'wLeft', 'wRight', 'angleL', 'angleR', 'height', 'elevation'];
 const LS_KEY = 'signage-preview-presets';
@@ -703,14 +829,30 @@ function resize() {
 window.addEventListener('resize', resize);
 
 const clock = new THREE.Clock();
+let lastT = 0;
 function animate() {
   requestAnimationFrame(animate);
   const t = clock.getElapsedTime();
+  const dt = Math.min(t - lastT, 0.1);
+  lastT = t;
+
   if (testMode) {
     drawTestPattern(t);
     testTexture.needsUpdate = true;
   }
   drawStrip();
+
+  // 視点プリセットへのスムーズ移動
+  if (viewAnim) {
+    viewAnim.t += dt / 0.8;
+    const k = Math.min(1, viewAnim.t);
+    const e = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+    camera.position.lerpVectors(viewAnim.fromPos, viewAnim.toPos, e);
+    controls.target.lerpVectors(viewAnim.fromTg, viewAnim.toTg, e);
+    if (k >= 1) viewAnim = null;
+  }
+  applyKeyboardMove(dt);
+
   controls.update();
   renderer.render(scene, camera);
 }

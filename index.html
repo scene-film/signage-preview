@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>サイネージ形状プレビュー</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script type="importmap">
 {
   "imports": {
@@ -20,8 +20,8 @@
 <div id="panel">
   <h1>サイネージ形状プレビュー</h1>
 
-  <section>
-    <h2>動画</h2>
+  <details class="sec" data-sec="video" open>
+    <summary>動画</summary>
     <label class="file-btn">
       動画ファイルを選択
       <input type="file" id="videoInput" accept="video/*">
@@ -32,10 +32,10 @@
       <button id="btnPlayPause" disabled>一時停止</button>
       <button id="btnMute" disabled>🔇 ミュート中</button>
     </div>
-  </section>
+  </details>
 
-  <section>
-    <h2>登録プリセット</h2>
+  <details class="sec" data-sec="presets" open>
+    <summary>登録プリセット</summary>
     <label>
       <select id="savedPreset">
         <option value="">— 選択して適用 —</option>
@@ -46,10 +46,10 @@
       <button id="btnDeletePreset" disabled>削除</button>
     </div>
     <p class="hint">保存分はこのブラウザに記録されます。全員に配布するプリセットは <code>presets.json</code> に記載してデプロイします。</p>
-  </section>
+  </details>
 
-  <section>
-    <h2>形状</h2>
+  <details class="sec" data-sec="shape" open>
+    <summary>形状</summary>
     <label>基本形
       <select id="preset">
         <option value="u-out" selected>コの字（外向き・柱巻き）</option>
@@ -92,10 +92,10 @@
       <button id="btnShare">この形状のリンクをコピー</button>
     </div>
     <p class="hint">形状設定はURLに保存されます。コピーしたリンクを送れば、相手は同じ形状で動画を確認できます。</p>
-  </section>
+  </details>
 
-  <section>
-    <h2>視点</h2>
+  <details class="sec" data-sec="view" open>
+    <summary>視点</summary>
     <div class="row">
       <button id="viewFront">正面</button>
       <button id="viewLeft">左45°</button>
@@ -106,21 +106,21 @@
       <button id="viewTop">俯瞰</button>
     </div>
     <p class="hint">ドラッグ: 回転 ／ 右ドラッグ・2本指: 平行移動 ／ ホイール: ズーム<br>W/A/S/D・矢印キー: 移動 ／ Q/E: 下降・上昇 ／ Shift: 高速</p>
-  </section>
+  </details>
 
-  <section>
-    <h2>表示</h2>
+  <details class="sec" data-sec="display" open>
+    <summary>表示</summary>
     <label class="check"><input type="checkbox" id="chkHuman" checked> 人物スケール（身長170cm）</label>
     <label class="check"><input type="checkbox" id="chkEnv" checked> 床・グリッド</label>
     <label>明るさ
       <input type="range" id="brightness" min="0.2" max="2" step="0.05" value="1">
     </label>
-  </section>
+  </details>
 
-  <section id="infoBox">
-    <h2>納品情報</h2>
+  <details class="sec" data-sec="info" id="infoBox" open>
+    <summary>納品情報</summary>
     <div id="infoContent"></div>
-  </section>
+  </details>
 </div>
 
 <div id="stripBar">
@@ -133,6 +133,6 @@
 
 <div id="dropOverlay">動画をドロップして読み込み</div>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

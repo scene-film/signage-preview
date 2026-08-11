@@ -772,6 +772,23 @@ btnDeletePreset.addEventListener('click', () => {
 
 rebuildPresetSelect();
 
+// ---------- パネル各欄の開閉状態を記憶 ----------
+{
+  const SEC_KEY = 'signage-preview-sections';
+  let secState = {};
+  try {
+    secState = JSON.parse(localStorage.getItem(SEC_KEY)) || {};
+  } catch {}
+  document.querySelectorAll('#panel details.sec').forEach(d => {
+    const k = d.dataset.sec;
+    if (k in secState) d.open = !!secState[k];
+    d.addEventListener('toggle', () => {
+      secState[k] = d.open;
+      localStorage.setItem(SEC_KEY, JSON.stringify(secState));
+    });
+  });
+}
+
 // URLから復元した値をフォームへ反映
 syncForm();
 

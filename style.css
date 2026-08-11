@@ -32,18 +32,33 @@ html, body {
   color: #fff;
 }
 
-#panel section {
+#panel details.sec {
   border-top: 1px solid #2a2f3a;
   padding: 10px 0;
 }
 
-#panel h2 {
+#panel details.sec summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: 11px;
   font-weight: 600;
   color: #8b93a5;
   letter-spacing: 0.1em;
   margin-bottom: 8px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
 }
+#panel details.sec summary::-webkit-details-marker { display: none; }
+#panel details.sec summary::after {
+  content: "▾";
+  color: #5b6373;
+  transition: transform 0.15s;
+}
+#panel details.sec:not([open]) summary { margin-bottom: 0; }
+#panel details.sec:not([open]) summary::after { transform: rotate(-90deg); }
+#panel details.sec summary:hover { color: #c6cbd6; }
 
 #panel label {
   display: block;

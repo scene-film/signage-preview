@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>サイネージ形状プレビュー</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script type="importmap">
 {
   "imports": {
@@ -105,9 +105,6 @@
       <button id="viewWalk">歩行者視点</button>
       <button id="viewTop">俯瞰</button>
     </div>
-    <label style="margin-top:8px">ズーム（− 遠い ／ ＋ 近い）
-      <input type="range" id="zoomSlider" min="0" max="100" step="0.1" value="50">
-    </label>
     <p class="hint">ドラッグ: 回転 ／ 右ドラッグ・2本指: 平行移動 ／ ホイール: ズーム<br>W/A/S/D・矢印キー: 移動 ／ Q/E: 下降・上昇 ／ Shift: 高速</p>
   </details>
 
@@ -132,6 +129,13 @@
     <canvas id="stripCanvas"></canvas>
     <div id="stripOverlay"></div>
   </div>
+</div>
+
+<div id="zoomBar">
+  <span class="zlabel">ズーム</span>
+  <span class="zsign">−</span>
+  <input type="range" id="zoomSlider" min="0" max="100" step="0.1" value="50">
+  <span class="zsign">＋</span>
 </div>
 
 <div id="dropOverlay">動画をドロップして読み込み</div>
